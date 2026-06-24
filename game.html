@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>God of War 2D - Kratos Pixel</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body {
+            background: #111;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        /* === MENU UTAMA === */
+        #menuUtama {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        #gambarKratos {
+            width: 220px;
+            height: auto;
+            margin-bottom: 30px;
+            image-rendering: pixelated;
+        }
+        #judulMenu {
+            color: #e0e0e0;
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 40px;
+            text-shadow: 0 0 10px #b22222;
+        }
+        #tombolMulai {
+            padding: 15px 40px;
+            font-size: 22px;
+            font-weight: bold;
+            background: #b22222;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 0 15px #b2222280;
+            touch-action: manipulation;
+        }
+        #tombolMulai:active {
+            transform: scale(0.96);
+            background: #8b0000;
+        }
+
+        /* === GAME === */
+        #kontenGame {
+            display: none;
+            width: 100%;
+            max-width: 420px;
+        }
+        #info {
+            width: 400px;
+            background: #333;
+            color: white;
+            padding: 8px;
+            display: flex;
+            justify-content: space-between;
+            border-radius: 6px 6px 0 0;
+            font-size: 16px;
+            margin: 0 auto;
+        }
+        #layar {
+            width: 400px;
+            height: 300px;
+            background: #87CEEB;
+            border: 3px solid #333;
+            image-rendering: pixelated;
+            position: relative;
+            margin: 0 auto;
+        }
+        #tombolBukaPintu {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            padding: 10px 16px;
+            background: #2e7d32;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+            z-index: 10;
+            display: none;
+            touch-action: manipulation;
+        }
+        #kontrol {
+            width: 400px;
+            margin: 15px auto 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .arah {
+            display: grid;
+            grid-template-columns: 60px 60px 60px;
+            grid-template-rows: 60px 60px;
+            gap: 8px;
+        }
+        .tombol {
+            width: 60px;
+            height: 60px;
+            background: #444;
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            touch-action: manipulation;
+        }
+        .tombol.merah {
+            background: #b81818;
+            width: 70px;
+            height: 70px;
+            font-size: 24px;
+        }
+        #hasil {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            color: white;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            z-index: 999;
+        }
+        #tombolUlang {
+            margin-top: 30px;
+            padding: 15px 30px;
+            background: #b81818;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- === MENU UTAMA === -->
+    <div id="menuUtama">
+        <div id="gambarKratos">
+            <!-- Representasi Kratos gaya piksel -->
+            <svg width="220" height="280" viewBox="0 0 110 140" style="image-rendering: pixelated;">
+                <!-- Kepala -->
+                <rect x="35" y="10" width="40" height="40" fill="#e8e2d3"/>
+                <!-- Garis merah di dahi -->
+                <rect x="55" y="10" width="10" height="30" fill="#b22222"/>
+                <!-- Mata -->
+                <rect x="42" y="25" width="8" height="5" fill="#111"/>
+                <rect x="60" y="25" width="8" height="5" fill="#111"/>
+                <!-- Bekas luka -->
+                <rect x="50" y="18" width="1" height="8" fill="#662222"/>
+                <rect x="48" y="22" width="3" height="1" fill="#662222"/>
+                <!-- Jenggot -->
+                <rect x="45" y="45" width="20" height="10" fill="#222"/>
+                <!-- Tubuh -->
+                <rect x="25" y="50" width="60" height="70" fill="#d9d2c2"/>
+                <!-- Tanda merah di bahu -->
+                <rect x="75" y="55" width="15" height="25" fill="#b22222"/>
+                <rect x="75" y="80" width="15" height="25" fill="#b22222"/>
+            </svg>
+        </div>
+        <h1 id="judulMenu">GOD OF WAR</h1>
+        <button id="tombolMulai">MULAI PERMAINAN</button>
+    </div>
+
+    <!-- === HALAMAN GAME === -->
+    <div id="kontenGame">
+        <div id="hasil">
+            <div id="teksHasil"></div>
+            <button id="tombolUlang">Ulangi Permainan</button>
+        </div>
+
+        <div id="info">
+            <span>❤️ Nyawa Kamu: <span id="nyawaPemain">100</span></span>
+            <span>💀 Nyawa Musuh: <span id="nyawaMusuh">200</span></span>
+        </div>
+
+        <div id="layar">
+            <canvas id="kanvas" width="400" height="300"></canvas>
+            <button id="tombolBukaPintu">BUKA PINTU</button>
+        </div>
+
+        <div id="kontrol">
+            <div class="arah">
+                <button class="tombol" id="atas">↑</button>
+                <button class="tombol" id="kiri">←</button>
+                <button class="tombol" id="kanan">→</button>
+            </div>
+            <button class="tombol merah" id="serang">🔥</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('kanvas');
+        const ctx = canvas.getContext('2d');
+
+        let nyawaPemain = 100;
+        let nyawaBos = 120;
+        let nyawaM1 = 40;
+        let nyawaM2 = 40;
+        let gameSelesai = false;
+        let sedangSerang = false;
+        let animasiPintu = 0;
+        let bukaPintu = false;
+        let musuhMuncul = false;
+        const jarakMunculTombol = 90;
+        const posisiPintuX = 310;
+
+        // Pemain = Kratos versi piksel
+        const pemain = { x: 50, y: 200, lebar: 20, tinggi: 25, kecepatan: 5 };
+
+        // Musuh
+        const bos = { x: 320, y: 200, lebar: 25, tinggi: 30, kecepatan: 1, arah: -1, jarakMaks: 80, posisiAwal: 320, cooldownSerang: 0 };
+        const musuh1 = { x: 310, y: 210, lebar: 18, tinggi: 25, kecepatan: 0.8, arah: -1, jarakMaks: 60, posisiAwal: 310, cooldownSerang: 0 };
+        const musuh2 = { x: 330, y: 210, lebar: 18, tinggi: 25, kecepatan: 0.8, arah: -1, jarakMaks: 60, posisiAwal: 330, cooldownSerang: 0 };
+
+        const tanahY = 230;
+        const tombol = { kiri: false, kanan: false, atas: false };
+
+        // --- SUARA SEDERHANA ---
+        function suaraBukaPintu() { buatNada(300, 0.1); setTimeout(()=>buatNada(450,0.1),100); }
+        function suaraTutupPintu() { buatNada(450, 0.1); setTimeout(()=>buatNada(300,0.1),100); }
+        function suaraSerang() { buatNada(220, 0.08); }
+        function suaraSerangMusuh() { buatNada(180, 0.1); }
+        function suaraMenang() { buatNada(350,0.2); setTimeout(()=>buatNada(450,0.2),200); setTimeout(()=>buatNada(550,0.3),400); }
+        function suaraKalah() { buatNada(220,0.3); setTimeout(()=>buatNada(180,0.3),250); setTimeout(()=>buatNada(150,0.4),500); }
+
+        function buatNada(frekuensi, durasi) {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                oscillator.type = 'sine';
+                oscillator.frequency.value = frekuensi;
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durasi);
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + durasi);
+            } catch (e) {}
+        }
+
+        // --- KONTROL ---
+        document.getElementById('tombolMulai').addEventListener('click', () => {
+            document.getElementById('menuUtama').style.display = 'none';
+            document.getElementById('kontenGame').style.display = 'block';
+        });
+
+        document.getElementById('kiri').addEventListener('touchstart', e => { e.preventDefault(); tombol.kiri = true; });
+        document.getElementById('kiri').addEventListener('touchend', e => { e.preventDefault(); tombol.kiri = false; });
+        document.getElementById('kanan').addEventListener('touchstart', e => { e.preventDefault(); tombol.kanan = true; });
+        document.getElementById('kanan').addEventListener('touchend', e => { e.preventDefault(); tombol.kanan = false; });
+        document.getElementById('atas').addEventListener('touchstart', e => { e.preventDefault(); tombol.atas = true; });
+        document.getElementById('atas').addEventListener('touchend', e => { e.preventDefault(); tombol.atas = false; });
+        document.getElementById('serang').addEventListener('touchstart', e => { e.preventDefault(); serangPemain(); });
+        document.getElementById('tombolBukaPintu').addEventListener('touchstart', e => {
+            e.preventDefault();
+            if(!gameSelesai) {
+                bukaPintu = !bukaPintu;
+                bukaPintu ? suaraBukaPintu() : suaraTutupPintu();
+            }
+        });
+        document.getElementById('tombolUlang').addEventListener('click', ulang);
+
+        // --- GAMBAR ---
+        function kotak(x, y, w, h, warna) {
+            ctx.fillStyle = warna;
+            ctx.fillRect(x, y, w, h);
+        }
+
+        function gambarKuilDanPintu() {
+            kotak(270, tanahY - 80, 110, 80, '#8B4513');
+            kotak(280, tanahY - 95, 90, 15, '#A0522D');
+            kotak(290, tanahY - 105, 70, 10, '#8B4513');
+
+            if(animasiPintu < 1) {
+                kotak(300, tanahY - 70, 20, 40, '#4A2600');
+                kotak(285, tanahY - 55, 5, 5, '#FFD700');
+                kotak(315, tanahY - 55, 5, 5, '#FFD700');
+            }
+
+            if(animasiPintu > 0) {
+                kotak(300 - animasiPintu * 15, tanahY - 70, 15, 40, '#4A2600');
+                kotak(320, tanahY - 70, animasiPintu * 15, 40, '#4A2600');
+            }
+        }
+
+        function gambarLatar() {
+            kotak(0, 0, 400, 300, '#87CEEB');
+            kotak(0, tanahY, 400, 70, '#3a7d44');
+            kotak(50, tanahY - 10, 20, 10, '#666');
+            kotak(140, tanahY - 40, 8, 40, '#5a3820');
+            kotak(125, tanahY - 65, 30, 25, '#2d6a28');
+            gambarKuilDanPintu();
+        }
+
+        // Gambar Kratos versi piksel
+        function gambarPemain() {
+            // Tubuh
+            kotak(pemain.x, pemain.y, 20, 25, '#d9d2c2');
+            // Kepala
+            kotak(pemain.x + 5, pemain.y - 12, 10, 12, '#e8e2d3');
+            // Garis merah khas Kratos
+            kotak(pemain.x + 9, pemain.y - 12, 2, 9, '#b22222');
+            // Jenggot
+            kotak(pemain.x + 7, pemain.y - 2, 6, 3, '#222');
+            // Tanda merah di bahu
+            kotak(pemain.x + 15, pemain.y + 2, 5, 8, '#b22222');
+            // Efek serang
+            if (sedangSerang) {
+                kotak(pemain.x + 20, pemain.y + 8, 20, 4, '#aa0000');
+                suaraSerang();
+            }
+        }
+
+        function gambarMusuh() {
+            if (!musuhMuncul) return;
+            if (nyawaBos > 0) {
+                kotak(bos.x, bos.y, 25, 30, '#220022');
+                kotak(bos.x + 6, bos.y - 13, 13, 13, '#440044');
+            }
+            if (nyawaM1 > 0) {
+                kotak(musuh1.x, musuh1.y, 18, 25, '#881111');
+                kotak(musuh1.x + 4, musuh1.y - 11, 10, 11, '#aa7744');
+            }
+            if (nyawaM2 > 0) {
+                kotak(musuh2.x, musuh2.y, 18, 25, '#881111');
+                kotak(musuh2.x + 4, musuh2.y - 11, 10, 11, '#aa7744');
+            }
+        }
+
+        // --- LOGIKA ---
+        function cekJarakKePintu() {
+            const jarak = Math.abs(pemain.x - posisiPintuX);
+            const tombol = document.getElementById('tombolBukaPintu');
+            if(!gameSelesai && jarak < jarakMunculTombol && !bukaPintu) {
+                tombol.style.display = 'block';
+            } else {
+                tombol.style.display = 'none';
+            }
+        }
+
+        function animasiPintuBerjalan() {
+            if (bukaPintu && animasiPintu < 1) {
+                animasiPintu += 0.03;
+                if(animasiPintu >= 0.95) musuhMuncul = true;
+            } else if (!bukaPintu && animasiPintu > 0) {
+                animasiPintu -= 0.03;
+                if(animasiPintu <= 0.05) {
+                    musuhMuncul = false;
+                    bos.x = 320; musuh1.x = 310; musuh2.x = 330;
+                }
+            }
+        }
+
+        function gerakPemain() {
+            if (gameSelesai) return;
+            if (tombol.kiri && pemain.x > 5) pemain.x -= pemain.kecepatan;
+            if (tombol.kanan && pemain.x < 375) pemain.x += pemain.kecepatan;
+            if (tombol.atas && pemain.y >= 200) {
+                pemain.y = 160;
+                setTimeout(() => pemain.y = 200, 350);
+            }
+        }
+
+        function gerakMusuh() {
+            if (!musuhMuncul || gameSelesai) return;
+            if (nyawaBos > 0) {
+                const jarak = Math.abs(pemain.x - bos.x);
+                if (jarak < 120) {
+                    bos.arah = pemain.x < bos.x ? -1 : 1;
+                    bos.x += bos.kecepatan * bos.arah;
+                    if (jarak < 50 && bos.cooldownSerang <= 0) {
+                        serangMusuh(10);
+                        suaraSerangMusuh();
+                        bos.cooldownSerang = 150;
+                    }
+                } else {
+                    if (Math.abs(bos.x - bos.posisiAwal) > bos.jarakMaks) bos.arah *= -1;
+                    bos.x += bos.kecepatan * bos.arah;
+                }
+                if (bos.cooldownSerang > 0) bos.cooldownSerang--;
+            }
+            if (nyawaM1 > 0) {
+                const jarak = Math.abs(pemain.x - musuh1.x);
+                if (jarak < 100) {
+                    musuh1.arah = pemain.x < musuh1.x ? -1 : 1;
+                    musuh1.x += musuh1.kecepatan * musuh1.arah;
+                    if (jarak < 45 && musuh1.cooldownSerang <= 0) {
+                        serangMusuh(5);
+                        suaraSerangMusuh();
+                        musuh1.cooldownSerang = 180;
+                    }
+                } else {
+                    if (Math.abs(musuh1.x - musuh1.posisiAwal) > musuh1.jarakMaks) musuh1.arah *= -1;
+                    musuh1.x += musuh1.kecepatan * musuh1.arah;
+                }
+                if (musuh1.cooldownSerang > 0) musuh1.cooldownSerang--;
+            }
+            if (nyawaM2 > 0) {
+                const jarak = Math.abs(pemain.x - musuh2.x);
+                if (jarak < 100) {
+                    musuh2.arah = pemain.x < musuh2.x ? -1 : 1;
+                    musuh2.x += musuh2.kecepatan * musuh2.arah;
+                    if (jarak < 45 && musuh2.cooldownSerang <= 0) {
+                        serangMusuh(5);
+                        suaraSerangMusuh();
+                        musuh2.cooldownSerang = 180;
+                    }
+                } else {
+                    if (Math.abs(musuh2.x - musuh2.posisiAwal) > musuh2.jarakMaks) musuh2.arah *= -1;
+                    musuh2.x += musuh2.kecepatan * musuh2.arah;
+                }
+                if (musuh2.cooldownSerang > 0) musuh2.cooldownSerang--;
+            }
+        }
+
+        function serangPemain() {
+            if (sedangSerang || gameSelesai || !musuhMuncul) return;
+            sedangSerang = true;
+            const jarakBos = Math.abs(pemain.x - bos.x);
+            const jarak1 = Math.abs(pemain.x - musuh1.x);
+            const jarak2 = Math.abs(pemain.x - musuh2.x);
+            if (jarakBos < 60 && nyawaBos > 0) nyawaBos -= 15;
+            if (jarak1 < 60 && nyawaM1 > 0) nyawaM1 -= 10;
+            if (jarak2 < 60 && nyawaM2 > 0) nyawaM2 -= 10;
+            document.getElementById('nyawaMusuh').textContent = nyawaBos + nyawaM1 + nyawaM2;
+            cekAkhir();
+            setTimeout(() => sedangSerang = false, 300);
+        }
+
+        function serangMusuh(damage) {
+            nyawaPemain -= damage;
+            if (nyawaPemain < 0) nyawaPemain = 0;
+            document.getElementById('nyawaPemain').textContent = nyawaPemain;
+            cekAkhir();
+        }
+
+        function cekAkhir() {
+            if (nyawaPemain <= 0) {
+                gameSelesai = true;
+                tampilkanHasil("❌ KALAH! Nyawa Habis", "#ff4444");
+                suaraKalah();
+            }
+            if (nyawaBos <= 0 && nyawaM1 <= 0 && nyawaM2 <= 0) {
+                gameSelesai = true;
+                tampilkanHasil("✅ MENANG! Semua Musuh Kalah", "#44ff44");
+                suaraMenang();
+            }
+        }
+
+        function tampilkanHasil(teks, warna) {
+            const teksEl = document.getElementById('teksHasil');
+            teksEl.textContent = teks;
+            teksEl.style.color = warna;
+            document.getElementById('hasil').style.display = "flex";
+        }
+
+        function ulang() {
+            nyawaPemain = 100;
+            nyawaBos = 120;
+            nyawaM1 = 40;
+            nyawaM2 = 40;
+            pemain.x = 50;
+            bos.x = 320; musuh1.x = 310; musuh2.x = 330;
+            animasiPintu = 0; bukaPintu = false; musuhMuncul = false;
+            gameSelesai = false;
+            document.getElementById('hasil').style.display = "none";
+            document.getElementById('nyawaPemain').textContent = nyawaPemain;
+            document.getElementById('nyawaMusuh').textContent = nyawaBos + nyawaM1 + nyawaM2;
+        }
+
+        function main() {
+            ctx.clearRect(0, 0, 400, 300);
+            cekJarakKePintu();
+            animasiPintuBerjalan();
+            gambarLatar();
+            gerakPemain();
+            gerakMusuh();
+            gambarPemain();
+            gambarMusuh();
+            requestAnimationFrame(main);
+        }
+
+        main();
+    </script>
+</body>
+</html>
